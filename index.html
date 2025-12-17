@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playable Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0e0e0e 0%, #1a1a2e 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 1200px;
+            width: 100%;
+            gap: 25px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00e5ff, #00ff9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #aaa;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .game-area {
+            flex: 1;
+            min-width: 400px;
+            max-width: 500px;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 2px solid #333;
+        }
+
+        canvas {
+            display: block;
+            background: #0a0a15;
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 15px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #ccc;
+            font-size: 0.9rem;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .portfolio-sidebar {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #00e5ff;
+            text-align: center;
+        }
+
+        .skill-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #00e5ff;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .skill-item:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .skill-item h3 {
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+
+        .skill-item p {
+            color: #aaa;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .collectible {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .collectible-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .collectible.collected {
+            background: rgba(0, 229, 255, 0.1);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00e5ff;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 20px auto 0;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .control-btn.up {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .control-btn.down {
+            grid-column: 2;
+            grid-row: 3;
+        }
+
+        .control-btn.left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .control-btn.right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .mobile-controls {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-area, .portfolio-sidebar {
+                max-width: 100%;
+            }
+            
+            .mobile-controls {
+                display: block;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .game-area {
+                min-width: 100%;
+            }
+            
+            canvas {
+                width: 100%;
+                height: auto;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            width: 100%;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Playable Portfolio</h1>
+            <p>Control the player to collect skills and projects. Each item you collect reveals more about my capabilities as a developer. Use arrow keys or buttons below to move.</p>
+        </div>
+        
+        <div class="game-container">
+            <div class="game-area">
+                <div class="canvas-wrapper">
+                    <canvas id="game" width="500" height="500"></canvas>
+                    <div class="instructions">Use arrow keys to move | Collect all items to win!</div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="score">0</div>
+                        <div class="stat-label">Skills Collected</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="time">60</div>
+                        <div class="stat-label">Time Left</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total">8</div>
+                        <div class="stat-label">Total Items</div>
+                    </div>
+                </div>
+                
+                <div class="mobile-controls">
+                    <div class="controls">
+                        <button class="control-btn up" id="up-btn">↑</button>
+                        <button class="control-btn down" id="down-btn">↓</button>
+                        <button class="control-btn left" id="left-btn">←</button>
+                        <button class="control-btn right" id="right-btn">→</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="portfolio-sidebar">
+                <h2 class="sidebar-title">My Skills & Projects</h2>
+                
+                <div id="collectibles-list">
+                    <!-- Collectibles will be added here dynamically -->
+                </div>
+                
+                <div class="skill-item">
+                    <h3>About This Portfolio</h3>
+                    <p>This interactive game showcases my skills as a web developer. I created this portfolio using HTML5, CSS3, and JavaScript with Canvas for the game mechanics. The code is clean, modular, and demonstrates my understanding of game development principles.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Playable Portfolio | Created with HTML5 Canvas & JavaScript | © 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas size based on device
+        function resizeCanvas() {
+            const container = document.querySelector('.canvas-wrapper');
+            const containerWidth = container.clientWidth;
+            
+            // Maintain 1:1 aspect ratio
+            canvas.width = Math.min(containerWidth, 500);
+            canvas.height = Math.min(containerWidth, 500);
+        }
+        
+        // Initial resize
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Player object
+        const player = {
+            x: canvas.width / 2 - 15,
+            y: canvas.height / 2 - 15,
+            size: 30,
+            speed: 4,
+            color: '#00e5ff'
+        };
+        
+        // Collectible items - each represents a skill/project
+        const collectibles = [
+            { id: 1, x: 100, y: 100, color: '#ff4757', name: 'JavaScript', description: 'Expert in ES6+, DOM manipulation, and modern frameworks.' },
+            { id: 2, x: 400, y: 150, color: '#2ed573', name: 'HTML5/CSS3', description: 'Semantic HTML, responsive design, and CSS animations.' },
+            { id: 3, x: 150, y: 400, color: '#1e90ff', name: 'React', description: 'Component-based UI development with state management.' },
+            { id: 4, x: 350, y: 350, color: '#ffa502', name: 'Node.js', description: 'Backend development with Express and REST APIs.' },
+            { id: 5, x: 250, y: 80, color: '#9c88ff', name: 'UI/UX Design', description: 'Creating intuitive and visually appealing user interfaces.' },
+            { id: 6, x: 80, y: 300, color: '#00d2d3', name: 'Game Dev', description: '2D game development with HTML5 Canvas.' },
+            { id: 7, x: 420, y: 250, color: '#ff6b81', name: 'Git/Version Control', description: 'Collaborative development and code management.' },
+            { id: 8, x: 200, y: 450, color: '#54a0ff', name: 'Responsive Design', description: 'Mobile-first approach across all devices.' }
+        ];
+        
+        // Game variables
+        let score = 0;
+        let timeLeft = 60;
+        let gameOver = false;
+        let collectedItems = [];
+        
+        // Keys object for keyboard controls
+        const keys = {
+            ArrowUp: false,
+            ArrowDown: false,
+            ArrowLeft: false,
+            ArrowRight: false
+        };
+        
+        // Set up collectibles list in sidebar
+        const collectiblesList = document.getElementById('collectibles-list');
+        collectibles.forEach(item => {
+            const collectibleElement = document.createElement('div');
+            collectibleElement.className = 'collectible';
+            collectibleElement.id = `collectible-${item.id}`;
+            collectibleElement.innerHTML = `
+                <div class="collectible-icon" style="background: ${item.color}">${item.name.charAt(0)}</div>
+                <div>
+                    <h3>${item.name}</h3>
+                    <p>${item.description}</p>
+                </div>
+            `;
+            collectiblesList.appendChild(collectibleElement);
+        });
+        
+        // Update score and time displays
+        function updateDisplays() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('time').textContent = timeLeft;
+            document.getElementById('total').textContent = collectibles.length;
+        }
+        
+        // Handle keyboard input
+        document.addEventListener('keydown', (e) => {
+            if (keys.hasOwnProperty(e.key)) {
+                keys[e.key] = true;
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            if (keys.hasOwnProperty(e.key)) {
+                keys[e.key] = false;
+            }
+        });
+        
+        // Mobile control buttons
+        document.getElementById('up-btn').addEventListener('mousedown', () => keys.ArrowUp = true);
+        document.getElementById('up-btn').addEventListener('mouseup', () => keys.ArrowUp = false);
+        document.getElementById('up-btn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.ArrowUp = true;
+        });
+        document.getElementById('up-btn').addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.ArrowUp = false;
+        });
+        
+        document.getElementById('down-btn').addEventListener('mousedown', () => keys.ArrowDown = true);
+        document.getElementById('down-btn').addEventListener('mouseup', () => keys.ArrowDown = false);
+        document.getElementById('down-btn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.ArrowDown = true;
+        });
+        document.getElementById('down-btn').addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.ArrowDown = false;
+        });
+        
+        document.getElementById('left-btn').addEventListener('mousedown', () => keys.ArrowLeft = true);
+        document.getElementById('left-btn').addEventListener('mouseup', () => keys.ArrowLeft = false);
+        document.getElementById('left-btn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.ArrowLeft = true;
+        });
+        document.getElementById('left-btn').addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.ArrowLeft = false;
+        });
+        
+        document.getElementById('right-btn').addEventListener('mousedown', () => keys.ArrowRight = true);
+        document.getElementById('right-btn').addEventListener('mouseup', () => keys.ArrowRight = false);
+        document.getElementById('right-btn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.ArrowRight = true;
+        });
+        document.getElementById('right-btn').addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.ArrowRight = false;
+        });
+        
+        // Draw player
+        function drawPlayer() {
+            // Player body
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.size, player.size);
+            
+            // Player eyes
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(player.x + player.size * 0.2, player.y + player.size * 0.2, 5, 5);
+            ctx.fillRect(player.x + player.size * 0.6, player.y + player.size * 0.2, 5, 5);
+            
+            // Player glow effect
+            ctx.shadowColor = player.color;
+            ctx.shadowBlur = 15;
+            ctx.fillRect(player.x, player.y, player.size, player.size);
+            ctx.shadowBlur = 0;
+        }
+        
+        // Draw collectibles
+        function drawCollectibles() {
+            collectibles.forEach(item => {
+                if (!collectedItems.includes(item.id)) {
+                    // Draw collectible
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath();
+                    ctx.arc(item.x, item.y, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Draw inner circle
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(item.x, item.y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Draw letter
+                    ctx.fillStyle = '#000';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(item.name.charAt(0), item.x, item.y);
+                    
+                    // Glow effect
+                    ctx.shadowColor = item.color;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(item.x, item.y, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            });
+        }
+        
+        // Draw background grid
+        function drawBackground() {
+            // Draw grid
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            
+            // Vertical lines
+            for (let x = 0; x < canvas.width; x += 50) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            // Horizontal lines
+            for (let y = 0; y < canvas.height; y += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Draw border
+            ctx.strokeStyle = 'rgba(0, 229, 255, 0.3)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+        }
+        
+        // Check collision between player and collectible
+        function checkCollisions() {
+            collectibles.forEach(item => {
+                if (!collectedItems.includes(item.id)) {
+                    const distance = Math.sqrt(
+                        Math.pow(player.x + player.size/2 - item.x, 2) + 
+                        Math.pow(player.y + player.size/2 - item.y, 2)
+                    );
+                    
+                    if (distance < player.size/2 + 15) {
+                        // Collect the item
+                        collectedItems.push(item.id);
+                        score++;
+                        
+                        // Update the UI
+                        document.getElementById(`collectible-${item.id}`).classList.add('collected');
+                        updateDisplays();
+                        
+                                  // Check if all items are collected
+                        if (score === collectibles.length) {
+                            gameOver = true;
+                            setTimeout(() => {
+                                alert('Congratulations! You collected all my skills and projects!');
+                            }, 300);
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update game state
+        function update() {
+            if (gameOver) return;
+            
+            // Move player based on keys
+            if (keys.ArrowUp && player.y > 0) player.y -= player.speed;
+            if (keys.ArrowDown && player.y < canvas.height - player.size) player.y += player.speed;
+            if (keys.ArrowLeft && player.x > 0) player.x -= player.speed;
+            if (keys.ArrowRight && player.x < canvas.width - player.size) player.x += player.speed;
+            
+            // Check for collisions
+            checkCollisions();
+        }
+        
+        // Draw everything
+        function draw() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw background
+            drawBackground();
+            
+            // Draw collectibles
+            drawCollectibles();
+            
+            // Draw player
+            drawPlayer();
+            
+            // Draw game over screen
+            if (gameOver) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#00e5ff';
+                ctx.font = 'bold 36px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('You Win!', canvas.width / 2, canvas.height / 2 - 30);
+                
+                ctx.fillStyle = '#fff';
+                ctx.font = '24px Arial';
+                ctx.fillText('All skills collected!', canvas.width / 2, canvas.height / 2 + 20);
+            }
+            
+            // Draw time up screen
+            if (timeLeft <= 0) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#ff4757';
+                ctx.font = 'bold 36px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Time Up!', canvas.width / 2, canvas.height / 2 - 30);
+                
+                ctx.fillStyle = '#fff';
+                ctx.font = '24px Arial';
+                ctx.fillText(`You collected ${score} of ${collectibles.length} skills`, canvas.width / 2, canvas.height / 2 + 20);
+            }
+        }
+        
+        // Game timer
+        function updateTimer() {
+            if (gameOver) return;
+            
+            if (timeLeft > 0) {
+                timeLeft--;
+                updateDisplays();
+            } else {
+                gameOver = true;
+            }
+        }
+        
+        // Game loop
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Initialize game
+        updateDisplays();
+        setInterval(updateTimer, 1000);
+        gameLoop();
+    </script>
+</body>
+</html>
